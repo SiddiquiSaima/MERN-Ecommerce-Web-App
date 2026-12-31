@@ -64,8 +64,18 @@ npm test
 
 The tests use their own database, `mern_ecommerce_test`, and clear it on each run.
 
+## Put it online
+
+`render.yaml` sets up free hosting on [Render](https://render.com), with a free [MongoDB Atlas](https://www.mongodb.com/atlas) database.
+
+1. In Atlas, create a free cluster and a database user, and allow access from anywhere (`0.0.0.0/0`), because Render's free plan has no fixed address.
+2. In Atlas, choose Connect, then Drivers, and pick an older Node.js version (2.2.12 or later) to get the address that starts with `mongodb://`. Put your password in it, and `mern_ecommerce` as the database name.
+3. In Render, choose New, then Blueprint, and select this repository.
+4. Enter `MONGO_URI` (the Atlas address), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8 or more characters). Render creates `JWT_SECRET` itself.
+
+A free Render site goes to sleep when nobody uses it, so the first visit can take about a minute.
+
 ## Limits
 
 - Cash on delivery is the only payment method.
-- Uploaded photos are stored on the server's disk, so a host that resets its disk will lose them.
-- Mongoose is pinned to 8.9 because newer versions need MongoDB 4.2 or later. `npm audit` therefore still lists MongoDB driver warnings. They affect `mongodb+srv://` addresses, OIDC login and the `timeoutMS` option, none of which this app uses by default. **Before using a cloud database such as MongoDB Atlas, upgrade to Mongoose 9.**
+- Mongoose is pinned to 8.9 because newer versions need MongoDB 4.2 or later. `npm audit` therefore still lists MongoDB driver warnings. They affect `mongodb+srv://` addresses, OIDC login and the `timeoutMS` option, none of which this app uses by default. **With a cloud database such as MongoDB Atlas, use the longer address that starts with `mongodb://`, not `mongodb+srv://`.**

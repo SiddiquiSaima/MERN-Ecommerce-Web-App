@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: mern-ecommerce-web-app
+    runtime: node
+    plan: free
+    # Render builds with NODE_ENV=production, which would skip the build tools.
+    buildCommand: >-
+      npm ci --include=dev --prefix ecommerce-frontend &&
+      npm run build --prefix ecommerce-frontend &&
+      npm ci --include=dev --prefix ecommerce-backend &&
+      npm run build --prefix ecommerce-backend
+    startCommand: cd ecommerce-backend && node dist/seed.js && npm start
+    healthCheckPath: /api/products/filters
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
