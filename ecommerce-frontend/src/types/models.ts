@@ -17,6 +17,14 @@ export type Product = {
   category: string;
 };
 
+export type Review = {
+  _id: string;
+  user: { _id: string; name: string } | null;
+  rating: number;
+  comment: string;
+  updatedAt: string;
+};
+
 export type OrderStatus = "Processing" | "Shipped" | "Delivered";
 
 export type Order = {
