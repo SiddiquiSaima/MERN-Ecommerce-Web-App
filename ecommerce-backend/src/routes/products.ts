@@ -3,6 +3,7 @@ import multer from "multer";
 import { z } from "zod";
 import { requireAdmin } from "../middleware/auth.js";
 import { Product } from "../models/product.js";
+import { Review } from "../models/review.js";
 import { HttpError } from "../utils/http-error.js";
 import { savePhoto } from "../utils/photo.js";
 
@@ -96,6 +97,7 @@ router.put("/:id", requireAdmin, upload, async (req, res) => {
 router.delete("/:id", requireAdmin, async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) throw new HttpError(404, "Product not found");
+  await Review.deleteMany({ product: product._id });
   res.json({ message: "Product deleted" });
 });
 
