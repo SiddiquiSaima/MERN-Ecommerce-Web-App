@@ -3,6 +3,8 @@ import {BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { lazy,Suspense} from "react";
 import Loader from './components/loader';
 import Header from './components/header';
+import { Toaster } from "react-hot-toast";
+import CartProvider from "./context/CartProvider";
 
 const Home = lazy(() => import("./pages/home"));
 const Search = lazy(() => import("./pages/search"));
@@ -11,6 +13,7 @@ const  Shipping  = lazy(() => import("./pages/shipping"));
 const  Login  = lazy(() => import("./pages/login"));
 const  Orders  = lazy(() => import("./pages/orders"));
 const  OrderDetails  = lazy(() => import("./pages/order-details"));
+const NotFound = lazy(() => import("./pages/not-found"));
 
 
 //Admin Routes Importing 
@@ -36,6 +39,7 @@ const TransactionManagement = lazy(
 const App = () => {
   return ( 
   <Router>
+   <CartProvider>
     {/* Header */}
     <Header/>
 
@@ -85,9 +89,13 @@ const App = () => {
                      <Route path="/admin/product/:id" element={<ProductManagement />} />
 
                      <Route path="/admin/transaction/:id" element={<TransactionManagement />} />
-                </Route>;
+                </Route>
+
+                <Route path="*" element={<NotFound />} />
              </Routes>
         </Suspense>
+        <Toaster position="bottom-center" />
+   </CartProvider>
     </Router>
     )
  

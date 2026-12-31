@@ -1,38 +1,35 @@
-import {FaPlus} from 'react-icons/fa';
+import { FaPlus } from "react-icons/fa";
+import { useCart } from "../context/cart-context";
 
 type ProductsProps = {
-    productId: string;
-    photo: string;
-    name: string;
-    price: number;
-    stock: number;
-    handler: () => void;
-  };
+  productId: string;
+  photo: string;
+  name: string;
+  price: number;
+  stock: number;
+};
 
-  const server = "khfvddfjkvndnvn";
+const ProductCard = (product: ProductsProps) => {
+  const { name, photo, price, stock } = product;
+  const { addToCart } = useCart();
 
-  const ProductCard = ({
-    productId,
-    price,
-    name,
-    photo,
-    stock,
-    handler,
-  }: ProductsProps) => {
-    return (
-      <div className="product-card">
-        <img src={photo} alt={name} />
-        <p>{name}</p>
-        <span>₹{price}</span>
-  
-        <div>
-          <button
-            onClick={() => handler() } >
-            <FaPlus />
-          </button>
-        </div>
+  return (
+    <div className="product-card">
+      <img src={photo} alt={name} />
+      <p>{name}</p>
+      <span>₹{price}</span>
+
+      <div>
+        <button
+          aria-label={`Add ${name} to cart`}
+          disabled={stock < 1}
+          onClick={() => addToCart(product)}
+        >
+          <FaPlus />
+        </button>
       </div>
-    );
-  };
-  
-  export default ProductCard;
+    </div>
+  );
+};
+
+export default ProductCard;

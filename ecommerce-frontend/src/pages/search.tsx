@@ -11,10 +11,6 @@ const Search = () => {
   const isPrevPage  = page > 1;
   const isNextPage = page < 4;
 
-  const addToCartHandler = ()=>{
-
-  }
-
   return (
     <div className="prodct-search-page">
       <aside>
@@ -57,7 +53,7 @@ const Search = () => {
         </h1>
         <input type="text" placeholder="Search By Name.." value={search} onChange={(e)=>setSearch(e.target.value)} />
         <div className="search-product-list">
-        <ProductCard productId={"632874"} photo={"https://m.media-amazon.com/images/I/41cgBFdKbfL._SY445_SX342_QL70_FMwebp_.jpg"} name={"Apple Macbook Pro"} price={82000} stock={10} handler={addToCartHandler}/>
+        <ProductCard productId={"632874"} photo={"https://m.media-amazon.com/images/I/41cgBFdKbfL._SY445_SX342_QL70_FMwebp_.jpg"} name={"Apple Macbook Pro"} price={82000} stock={10}/>
         </div>
         <article >
           <button disabled={!isPrevPage} onClick={()=>setPage((prev)=>prev - 1)}>prev</button> 
