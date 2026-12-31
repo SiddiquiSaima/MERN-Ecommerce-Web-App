@@ -1,5 +1,7 @@
 import { FaTrash } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import { CartItemType, useCart } from "../context/cart-context";
+import { rupees } from "../utils/format";
 
 type CartItemProps = {
   cartItem: CartItemType;
@@ -13,8 +15,8 @@ const CartItem = ({ cartItem }: CartItemProps) => {
     <div className="cart-item">
       <img src={photo} alt={name} />
       <article>
-        <p>{name}</p>
-        <span>₹{price}</span>
+        <Link to={`/product/${productId}`}>{name}</Link>
+        <span>{rupees(price)}</span>
       </article>
 
       <div>

@@ -1,26 +1,35 @@
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { VscError } from "react-icons/vsc";
 import { Link } from "react-router-dom";
 import CartItem from "../components/cart-item";
-import { useCart } from "../context/cart-context";
-
-const TAX_RATE = 0.18;
-const SHIPPING_CHARGES = 200;
-
-// Demo coupons. These move to the backend once it exists.
-const COUPONS = new Map([["SAVE400", 400]]);
+import { CartCoupon, useCart } from "../context/cart-context";
+import { api, errorMessage } from "../utils/api";
+import { rupees } from "../utils/format";
+import { calculatePricing } from "../utils/pricing";
 
 const Cart = () => {
-  const { cartItems } = useCart();
-  const [couponCode, setCouponCode] = useState<string>("");
+  const { cartItems, coupon, setCoupon } = useCart();
+  const [couponCode, setCouponCode] = useState<string>(coupon?.code ?? "");
+  const [couponError, setCouponError] = useState<string>("");
 
-  const couponValue = COUPONS.get(couponCode.trim().toUpperCase());
+  const { subtotal, tax, shippingCharges, discount, total } = calculatePricing(
+    cartItems,
+    coupon?.amount
+  );
 
-  const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const tax = Math.round(subtotal * TAX_RATE);
-  const shippingCharges = cartItems.length > 0 ? SHIPPING_CHARGES : 0;
-  const discount = Math.min(couponValue ?? 0, subtotal);
-  const total = subtotal + tax + shippingCharges - discount;
+  const couponHandler = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setCouponError("");
+    setCoupon(null);
+    if (!couponCode.trim()) return;
+
+    try {
+      const code = encodeURIComponent(couponCode.trim());
+      setCoupon(await api<CartCoupon>(`/coupons/check/${code}`));
+    } catch (err) {
+      setCouponError(errorMessage(err));
+    }
+  };
 
   return (
     <div className="cart">
@@ -32,33 +41,36 @@ const Cart = () => {
         )}
       </main>
       <aside>
-        <p>Subtotal: ₹{subtotal}</p>
-        <p>Shipping charges: ₹{shippingCharges}</p>
-        <p>Tax: ₹{tax}</p>
+        <p>Subtotal: {rupees(subtotal)}</p>
+        <p>Shipping charges: {rupees(shippingCharges)}</p>
+        <p>Tax: {rupees(tax)}</p>
         <p>
-          Discount: <em className="red"> - ₹{discount} </em>
+          Discount: <em className="red"> - {rupees(discount)} </em>
         </p>
         <p>
-          <b>Total: ₹{total}</b>
+          <b>Total: {rupees(total)}</b>
         </p>
 
-        <input
-          type="text"
-          placeholder="Coupon Code"
-          value={couponCode}
-          onChange={(e) => setCouponCode(e.target.value)}
-        />
+        <form onSubmit={couponHandler}>
+          <input
+            type="text"
+            placeholder="Coupon Code"
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value)}
+          />
+          <button type="submit">Apply</button>
+        </form>
 
-        {couponCode &&
-          (couponValue !== undefined ? (
-            <span className="green">
-              ₹{discount} off using the <code>{couponCode}</code>
-            </span>
-          ) : (
-            <span className="red">
-              Invalid Coupon <VscError />
-            </span>
-          ))}
+        {coupon && (
+          <span className="green">
+            {rupees(discount)} off using the <code>{coupon.code}</code>
+          </span>
+        )}
+        {couponError && (
+          <span className="red">
+            {couponError} <VscError />
+          </span>
+        )}
 
         {cartItems.length > 0 && <Link to="/shipping">Checkout</Link>}
       </aside>

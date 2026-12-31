@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { CartContext, CartItemType } from "./cart-context";
+import { CartContext, CartCoupon, CartItemType } from "./cart-context";
 
 const STORAGE_KEY = "cartItems";
 
@@ -15,6 +15,7 @@ const loadCart = (): CartItemType[] => {
 
 const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItemType[]>(loadCart);
+  const [coupon, setCoupon] = useState<CartCoupon | null>(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
@@ -54,9 +55,22 @@ const CartProvider = ({ children }: { children: ReactNode }) => {
   const removeFromCart = (productId: string) =>
     setCartItems((prev) => prev.filter((i) => i.productId !== productId));
 
+  const clearCart = () => {
+    setCartItems([]);
+    setCoupon(null);
+  };
+
   return (
     <CartContext.Provider
-      value={{ cartItems, addToCart, setQuantity, removeFromCart }}
+      value={{
+        cartItems,
+        addToCart,
+        setQuantity,
+        removeFromCart,
+        clearCart,
+        coupon,
+        setCoupon,
+      }}
     >
       {children}
     </CartContext.Provider>
