@@ -17,7 +17,6 @@ const Productmanagement = () => {
   const [nameUpdate, setNameUpdate] = useState<string>(name);
   const [categoryUpdate, setCategoryUpdate] = useState<string>(category);
   const [photoUpdate, setPhotoUpdate] = useState<string>(photo);
-  const [photoFile, setPhotoFile] = useState<File>();
 
   const changeImageHandler = (e: ChangeEvent<HTMLInputElement>) => {
     const file: File | undefined = e.target.files?.[0];
@@ -29,7 +28,6 @@ const Productmanagement = () => {
       reader.onloadend = () => {
         if (typeof reader.result === "string") {
           setPhotoUpdate(reader.result);
-          setPhotoFile(file);
         }
       };
     }
@@ -41,6 +39,7 @@ const Productmanagement = () => {
     setPrice(priceUpdate);
     setStock(stockUpdate);
     setPhoto(photoUpdate);
+    setCategory(categoryUpdate);
   };
 
   return (
@@ -51,6 +50,7 @@ const Productmanagement = () => {
           <strong>ID - fsdfsfsggfgdf</strong>
           <img src={photo} alt="Product" />
           <p>{name}</p>
+          <p>{category}</p>
           {stock > 0 ? (
             <span className="green">{stock} Available</span>
           ) : (
