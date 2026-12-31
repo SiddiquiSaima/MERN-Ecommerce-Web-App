@@ -109,7 +109,7 @@
 
   .admin-container {
     @include grid(1fr 4fr, 2rem);
-    height: 100vh;
+    height: calc(100vh - 4rem);
     background-color: rgb(247, 247, 247);
     > aside {
       width: 100%;
