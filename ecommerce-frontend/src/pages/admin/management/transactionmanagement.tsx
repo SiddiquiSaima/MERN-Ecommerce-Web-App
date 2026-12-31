@@ -1,144 +1,73 @@
-import { useState } from "react";
+import toast from "react-hot-toast";
 import { FaTrash } from "react-icons/fa";
+import { useNavigate, useParams } from "react-router-dom";
 import AdminSidebar from "../../../components/admin/AdminSidebar";
-
-type OrderItem = {
-  id: string;
-  name: string;
-  photo: string;
-  quantity: number;
-  price: number;
-};
-
-const img =
-  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8c2hvZXN8ZW58MHx8MHx8&w=1000&q=804";
-
-const orderItems: OrderItem[] = [
-  {
-    name: "Puma Shoes",
-    photo: img,
-    id: "asdsaasdas",
-    quantity: 2,
-    price: 2000,
-  },
-];
+import { OrderInfo, OrderItems } from "../../../components/order-summary";
+import PageMessage from "../../../components/page-message";
+import { useFetch } from "../../../hooks/useFetch";
+import { Order } from "../../../types/models";
+import { api, errorMessage } from "../../../utils/api";
 
 const TransactionManagement = () => {
-  const [order, setOrder] = useState({
-    name: "Puma Shoes",
-    address: "77 black street",
-    city: "Neyword",
-    state: "Nevada",
-    country: "US",
-    pinCode: 242433,
-    status: "Processing",
-    subtotal: 4000,
-    discount: 1200,
-    shippingCharges: 0,
-    tax: 200,
-    total: 4000 + 200 + 0 - 1200,
-    orderItems,
-  });
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { data, error, reload } = useFetch<{ order: Order }>(`/orders/${id}`);
 
-  const {
-    name,
-    address,
-    city,
-    country,
-    state,
-    pinCode,
-    subtotal,
-    shippingCharges,
-    tax,
-    discount,
-    total,
-    status,
-  } = order;
+  const updateHandler = async () => {
+    try {
+      await api(`/orders/${id}/status`, { method: "PATCH" });
+      toast.success("Status updated");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+    reload();
+  };
 
-  const updateHandler = (): void => {
-    setOrder((prev) => ({
-      ...prev,
-      status: prev.status === "Processing" ? "Shipped" : "Delivered",
-    }));
+  const deleteHandler = async () => {
+    if (!confirm("Delete this order?")) return;
+    try {
+      await api(`/orders/${id}`, { method: "DELETE" });
+      toast.success("Order deleted");
+      navigate("/admin/transaction");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   return (
     <div className="admin-container">
       <AdminSidebar />
-      <main className="product-management">
-        <section
-          style={{
-            padding: "2rem",
-          }}
-        >
-          <h2>Order Items</h2>
+      {data ? (
+        <main className="product-management">
+          <section>
+            <h2>Order Items</h2>
+            <OrderItems items={data.order.items} />
+          </section>
 
-          {orderItems.map((i) => (
-            <ProductCard
-              key={i.id}
-              {...i}
-            />
-          ))}
-        </section>
-
-        <article className="shipping-info-card">
-          <button
-            className="product-delete-btn"
-            disabled
-            title="Deleting orders needs the backend"
-          >
-            <FaTrash />
-          </button>
-          <h1>Order Info</h1>
-          <h5>User Info</h5>
-          <p>Name: {name}</p>
-          <p>
-            Address: {`${address}, ${city}, ${state}, ${country} ${pinCode}`}
-          </p>
-          <h5>Amount Info</h5>
-          <p>Subtotal: {subtotal}</p>
-          <p>Shipping Charges: {shippingCharges}</p>
-          <p>Tax: {tax}</p>
-          <p>Discount: {discount}</p>
-          <p>Total: {total}</p>
-
-          <h5>Status Info</h5>
-          <p>
-            Status:{" "}
-            <span
-              className={
-                status === "Delivered"
-                  ? "purple"
-                  : status === "Shipped"
-                  ? "green"
-                  : "red"
-              }
+          <article className="shipping-info-card">
+            <button
+              className="product-delete-btn"
+              aria-label="Delete order"
+              onClick={deleteHandler}
             >
-              {status}
-            </span>
-          </p>
-          <button className="shipping-btn" onClick={updateHandler}>
-            Process Status
-          </button>
-        </article>
-      </main>
+              <FaTrash />
+            </button>
+            <h1>Order Info</h1>
+            <OrderInfo order={data.order} />
+            {data.order.status !== "Delivered" && (
+              <button className="shipping-btn" onClick={updateHandler}>
+                {data.order.status === "Processing"
+                  ? "Mark as shipped"
+                  : "Mark as delivered"}
+              </button>
+            )}
+          </article>
+        </main>
+      ) : (
+        <PageMessage error={error} />
+      )}
     </div>
   );
 };
-
-const ProductCard = ({
-  name,
-  photo,
-  price,
-  quantity,
-}: OrderItem) => (
-  <div className="transaction-product-card">
-    <img src={photo} alt={name} />
-    <p>{name}</p>
-    <span>
-      ₹{price} X {quantity} = ₹{price * quantity}
-    </span>
-  </div>
-);
 
 export default TransactionManagement;
