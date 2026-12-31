@@ -23,7 +23,7 @@ const Stopwatch = () => {
   };
 
   useEffect(() => {
-    let intervalID: NodeJS.Timeout;
+    let intervalID: ReturnType<typeof setInterval> | undefined;
     if (isRunning)
       intervalID = setInterval(() => {
         setTime((prev) => prev + 1);
