@@ -1,5 +1,6 @@
 
-import {ChangeEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
+import toast from "react-hot-toast";
 import { BiArrowBack } from "react-icons/bi";
 import { useNavigate } from "react-router-dom";
 
@@ -20,13 +21,18 @@ const Shipping = () => {
     setShippingInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const submitHandler = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    toast.error("Payments aren't available yet");
+  };
+
   return (
     <div className="shipping">
       <button className= "back-btn" onClick={() => navigate("/cart")}>
         <BiArrowBack />
       </button>
 
-      <form>
+      <form onSubmit={submitHandler}>
 
         <h1>Shipping Address</h1>
 
