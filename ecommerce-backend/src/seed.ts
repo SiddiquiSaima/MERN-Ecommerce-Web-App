@@ -22,11 +22,11 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8)
 
 await mongoose.connect(config.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
 
-// Only adds what is missing, so running it twice is safe.
-for (const product of products)
-  await Product.updateOne({ name: product.name }, { $setOnInsert: product }, { upsert: true });
-
-await Coupon.updateOne({ code: "SAVE400" }, { $setOnInsert: { amount: 400 } }, { upsert: true });
+// Runs on every deploy, so it must never bring back things an admin deleted.
+if (!(await User.exists({ role: "admin" })) && !(await Product.exists({}))) {
+  await Product.insertMany(products);
+  await Coupon.updateOne({ code: "SAVE400" }, { $setOnInsert: { amount: 400 } }, { upsert: true });
+}
 
 if (!(await User.exists({ email: ADMIN_EMAIL.toLowerCase() })))
   await User.create({

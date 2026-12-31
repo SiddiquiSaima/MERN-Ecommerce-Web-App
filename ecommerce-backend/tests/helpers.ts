@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach } from "vitest";
 import app from "../src/app.js";
 import { Coupon } from "../src/models/coupon.js";
 import { Order } from "../src/models/order.js";
+import { Photo } from "../src/models/photo.js";
 import { Product } from "../src/models/product.js";
 import { User } from "../src/models/user.js";
 
@@ -21,6 +22,7 @@ export const useDatabase = () => {
       Product.deleteMany(),
       Order.deleteMany(),
       Coupon.deleteMany(),
+      Photo.deleteMany(),
     ]);
   });
 

@@ -1,9 +1,6 @@
-import { rm } from "node:fs/promises";
-import path from "node:path";
 import request from "supertest";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import app from "../src/app.js";
-import { UPLOAD_DIR } from "../src/utils/photo.js";
 import { makeProduct, signedIn, useDatabase } from "./helpers.js";
 
 useDatabase();
@@ -11,10 +8,6 @@ useDatabase();
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
   "base64"
-);
-const uploaded: string[] = [];
-afterAll(() =>
-  Promise.all(uploaded.map((p) => rm(path.join(UPLOAD_DIR, path.basename(p)), { force: true })))
 );
 
 const names = (res: request.Response) => res.body.products.map((p: { name: string }) => p.name);
@@ -59,7 +52,6 @@ describe("managing products", () => {
       .attach("photo", png, "bag.png")
       .expect(201);
     const { _id, photo } = created.body.product;
-    uploaded.push(photo);
     expect(created.body.product).toMatchObject({ category: "bags", price: 500 });
     await request(app).get(photo).expect(200).expect("Content-Type", /png/);
 

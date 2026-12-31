@@ -86,7 +86,7 @@ router.put("/:id", requireAdmin, upload, async (req, res) => {
   if (!product) throw new HttpError(404, "Product not found");
 
   product.set(details);
-  // The old photo stays on disk, because past orders still show it.
+  // The old photo is kept, because past orders still show it.
   if (req.file) product.photo = await savePhoto(req.file.buffer);
   await product.save();
 
