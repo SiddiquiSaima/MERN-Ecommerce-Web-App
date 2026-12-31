@@ -8,6 +8,7 @@ An online store built with MongoDB, Express, React and Node.js, in TypeScript.
 - Search products, filter by category and price, sort, and browse by page
 - Cart that is remembered between visits, with coupons
 - Register, log in, order with cash on delivery, and follow the order's status
+- Rate and review products after they are delivered
 
 **Admins**
 - Dashboard and charts built from real store data
@@ -61,6 +62,8 @@ With MongoDB running:
 cd ecommerce-backend
 npm test
 ```
+
+GitHub runs these tests, the type checks, lint and both builds on every pull request.
 
 The tests use their own database, `mern_ecommerce_test`, and clear it on each run.
 

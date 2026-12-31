@@ -6,6 +6,7 @@ import { Coupon } from "../src/models/coupon.js";
 import { Order } from "../src/models/order.js";
 import { Photo } from "../src/models/photo.js";
 import { Product } from "../src/models/product.js";
+import { Review } from "../src/models/review.js";
 import { User } from "../src/models/user.js";
 
 export const useDatabase = () => {
@@ -13,7 +14,7 @@ export const useDatabase = () => {
     const uri = process.env.MONGO_URI!;
     if (!uri.endsWith("_test")) throw new Error("Tests must use a _test database");
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
-    await User.init();
+    await Promise.all([User.init(), Review.init()]);
   });
 
   beforeEach(async () => {
@@ -23,6 +24,7 @@ export const useDatabase = () => {
       Order.deleteMany(),
       Coupon.deleteMany(),
       Photo.deleteMany(),
+      Review.deleteMany(),
     ]);
   });
 

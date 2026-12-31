@@ -133,3 +133,79 @@
     }
   }
 }
+
+.reviews {
+  max-width: 1000px;
+  margin: auto;
+  padding: 2rem;
+  @include flex(column, flex-start, stretch, 1rem);
+
+  .stars svg,
+  label {
+    color: rgb(200, 200, 200);
+  }
+  .stars svg.filled,
+  label.filled {
+    color: rgb(224, 150, 0);
+  }
+
+  > form {
+    @include flex(column, flex-start, flex-start, 1rem);
+
+    > fieldset {
+      border: none;
+      > legend {
+        margin-bottom: 0.25rem;
+      }
+      > label {
+        display: inline-block;
+        padding: 0.25rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        &:focus-within {
+          outline: 2px solid $color3;
+        }
+        // Hidden from view only, so the keyboard still reaches it.
+        > input {
+          position: absolute;
+          opacity: 0;
+          width: 1px;
+        }
+      }
+    }
+    > textarea {
+      width: 100%;
+      min-height: 6rem;
+      padding: 1rem;
+      font: inherit;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      border-radius: 5px;
+      resize: vertical;
+    }
+    > button {
+      @include btn(0.75rem 1.5rem, $color3, $color1);
+      border-radius: 5px;
+    }
+  }
+
+  > ul {
+    list-style: none;
+    > li {
+      padding: 1rem 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      > div {
+        @include flex(row, flex-start, center, 0.75rem);
+        > button {
+          margin-left: auto;
+          border: none;
+          background: none;
+          cursor: pointer;
+        }
+      }
+      > p {
+        margin-top: 0.5rem;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}

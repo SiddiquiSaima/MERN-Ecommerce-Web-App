@@ -11,6 +11,7 @@ import couponRoutes from "./routes/coupons.js";
 import orderRoutes from "./routes/orders.js";
 import photoRoutes from "./routes/photos.js";
 import productRoutes from "./routes/products.js";
+import reviewRoutes from "./routes/reviews.js";
 import statsRoutes from "./routes/stats.js";
 import userRoutes from "./routes/users.js";
 
@@ -33,7 +34,7 @@ app.use("/uploads", photoRoutes);
 
 app.use("/api", loadUser);
 app.use("/api/auth", authRoutes);
-app.use("/api/products", productRoutes);
+app.use("/api/products", productRoutes, reviewRoutes);
 app.use("/api/coupons", couponRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/users", userRoutes);
