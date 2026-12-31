@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { FaTrash } from "react-icons/fa";
-import { Link } from "react-router-dom";
 import AdminSidebar from "../../../components/admin/AdminSidebar";
-import { OrderItem } from "../../../models/types";
-import { server } from "../../../redux/store";
+
+type OrderItem = {
+  id: string;
+  name: string;
+  photo: string;
+  quantity: number;
+  price: number;
+};
 
 const img =
   "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8c2hvZXN8ZW58MHx8MHx8&w=1000&q=804";
@@ -12,7 +18,7 @@ const orderItems: OrderItem[] = [
     name: "Puma Shoes",
     photo: img,
     id: "asdsaasdas",
-    quantity: 4,
+    quantity: 2,
     price: 2000,
   },
 ];
@@ -52,7 +58,7 @@ const TransactionManagement = () => {
   const updateHandler = (): void => {
     setOrder((prev) => ({
       ...prev,
-      status: "Shipped",
+      status: prev.status === "Processing" ? "Shipped" : "Delivered",
     }));
   };
 
@@ -69,19 +75,18 @@ const TransactionManagement = () => {
 
           {orderItems.map((i) => (
             <ProductCard
-              key={i._id}
-              name={i.name}
-              photo={`${server}/${i.photo}`}
-              productId={i.productId}
-              _id={i._id}
-              quantity={i.quantity}
-              price={i.price}
+              key={i.id}
+              {...i}
             />
           ))}
         </section>
 
         <article className="shipping-info-card">
-          <button className="product-delete-btn" onClick={deleteHandler}>
+          <button
+            className="product-delete-btn"
+            disabled
+            title="Deleting orders needs the backend"
+          >
             <FaTrash />
           </button>
           <h1>Order Info</h1>
@@ -126,11 +131,10 @@ const ProductCard = ({
   photo,
   price,
   quantity,
-  productId,
 }: OrderItem) => (
   <div className="transaction-product-card">
     <img src={photo} alt={name} />
-    <Link to={`/product/${productId}`}>{name}</Link>
+    <p>{name}</p>
     <span>
       ₹{price} X {quantity} = ₹{price * quantity}
     </span>
