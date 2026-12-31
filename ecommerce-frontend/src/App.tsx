@@ -4,7 +4,9 @@ import { lazy,Suspense} from "react";
 import Loader from './components/loader';
 import Header from './components/header';
 import { Toaster } from "react-hot-toast";
+import AuthProvider from "./context/AuthProvider";
 import CartProvider from "./context/CartProvider";
+import ProtectedRoute from "./components/protected-route";
 
 const Home = lazy(() => import("./pages/home"));
 const Search = lazy(() => import("./pages/search"));
@@ -13,6 +15,7 @@ const  Shipping  = lazy(() => import("./pages/shipping"));
 const  Login  = lazy(() => import("./pages/login"));
 const  Orders  = lazy(() => import("./pages/orders"));
 const  OrderDetails  = lazy(() => import("./pages/order-details"));
+const ProductDetails = lazy(() => import("./pages/product-details"));
 const NotFound = lazy(() => import("./pages/not-found"));
 
 
@@ -39,6 +42,7 @@ const TransactionManagement = lazy(
 const App = () => {
   return ( 
   <Router>
+   <AuthProvider>
    <CartProvider>
     {/* Header */}
     <Header/>
@@ -50,6 +54,7 @@ const App = () => {
         <Routes>
              <Route path= "/" element= {<Home/>}/>
              <Route path= "/search" element= {<Search/>}/>
+             <Route path= "/product/:id" element= {<ProductDetails/>}/>
              <Route path= "/cart" element= {<Cart/>}/>
 
              {/*Not Logged In route */}
@@ -57,7 +62,7 @@ const App = () => {
 
 
             {/* Logged In User Routes */}
-             <Route>
+             <Route element={<ProtectedRoute />}>
              <Route path= "/shipping" element= {<Shipping/>}/>
              <Route path= "/orders" element= {<Orders/>}/>
              <Route path= "/order/:id" element= {<OrderDetails/>}/>
@@ -65,11 +70,7 @@ const App = () => {
 
               {/* Admin Routes */}
 
-            <Route
-            //   element={
-            //     <ProtectedRoute isAuthenticated={true} adminRoute={true} isAdmin={true} />
-            //   }
->
+            <Route element={<ProtectedRoute adminOnly />}>
                     <Route path="/admin/dashboard" element={<Dashboard />} />
                     <Route path="/admin/product" element={<Products />} />
                     <Route path="/admin/customer" element={<Customers />} />
@@ -96,6 +97,7 @@ const App = () => {
         </Suspense>
         <Toaster position="bottom-center" />
    </CartProvider>
+   </AuthProvider>
     </Router>
     )
  

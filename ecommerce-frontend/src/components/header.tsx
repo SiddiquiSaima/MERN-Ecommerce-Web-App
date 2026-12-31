@@ -1,60 +1,81 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import toast from "react-hot-toast";
 import {
   FaSearch,
   FaShoppingBag,
   FaSignInAlt,
-  FaUser,
   FaSignOutAlt,
+  FaUser,
 } from "react-icons/fa";
-import { useState } from "react";
- 
-const user = { _id: "saima", role: ""};
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/auth-context";
+import { useCart } from "../context/cart-context";
+import { errorMessage } from "../utils/api";
 
 const Header = () => {
+  const { user, loading, logout } = useAuth();
+  const { cartItems } = useCart();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const logoutHandler = () => {
-    setIsOpen(false)
-    };
+  const close = () => setIsOpen(false);
+  const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+
+  const logoutHandler = async () => {
+    close();
+    try {
+      await logout();
+      navigate("/");
+      toast.success("Logged out");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
   return (
     <nav className="header">
-      <Link onClick={() => setIsOpen(false)} to={"/"}>
+      <Link onClick={close} to="/">
         HOME
       </Link>
-      <Link onClick={() => setIsOpen(false)} to={"/search"}>
+      <Link onClick={close} to="/search" aria-label="Search">
         <FaSearch />
       </Link>
-      <Link onClick={() => setIsOpen(false)} to={"/cart"}>
+      <Link onClick={close} to="/cart" aria-label={`Cart, ${cartCount} items`}>
         <FaShoppingBag />
+        {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
       </Link>
 
-      {user?._id ? (
+      {user ? (
         <>
-          <button onClick={() => setIsOpen((prev) => !prev)}>
+          <button
+            aria-label="Account menu"
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen((prev) => !prev)}
+          >
             <FaUser />
           </button>
           <dialog open={isOpen}>
             <div>
               {user.role === "admin" && (
-                <Link onClick={() => setIsOpen(false)} to="/admin/dashboard">
+                <Link onClick={close} to="/admin/dashboard">
                   Admin
                 </Link>
               )}
-
-              <Link onClick={() => setIsOpen(false)} to="/orders">
+              <Link onClick={close} to="/orders">
                 Orders
               </Link>
-              <button onClick={logoutHandler}>
+              <button aria-label="Log out" onClick={logoutHandler}>
                 <FaSignOutAlt />
               </button>
             </div>
           </dialog>
         </>
       ) : (
-        <Link to={"/login"}>
-          <FaSignInAlt />
-        </Link>
+        !loading && (
+          <Link to="/login" aria-label="Log in">
+            <FaSignInAlt />
+          </Link>
+        )
       )}
     </nav>
   );

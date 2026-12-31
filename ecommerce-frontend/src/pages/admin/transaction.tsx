@@ -1,8 +1,10 @@
-import { ReactElement, useState } from "react";
+import { ReactElement, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Column } from "react-table";
-import AdminSidebar from "../../components/admin/AdminSidebar";
-import TableHOC from "../../components/admin/TableHOC";
+import AdminTable from "../../components/admin/AdminTable";
+import { useFetch } from "../../hooks/useFetch";
+import { Order } from "../../types/models";
+import { statusColor } from "../../utils/format";
 
 interface DataType {
   user: string;
@@ -13,76 +15,39 @@ interface DataType {
   action: ReactElement;
 }
 
-const arr: Array<DataType> = [
-  {
-    user: "Charas",
-    amount: 4500,
-    discount: 400,
-    status: <span className="red">Processing</span>,
-    quantity: 3,
-    action: <Link to="/admin/transaction/sajknaskd">Manage</Link>,
-  },
-
-  {
-    user: "Xavirors",
-    amount: 6999,
-    discount: 400,
-    status: <span className="green">Shipped</span>,
-    quantity: 6,
-    action: <Link to="/admin/transaction/sajknaskd">Manage</Link>,
-  },
-  {
-    user: "Xavirors",
-    amount: 6999,
-    discount: 400,
-    status: <span className="purple">Delivered</span>,
-    quantity: 6,
-    action: <Link to="/admin/transaction/sajknaskd">Manage</Link>,
-  },
-];
-
 const columns: Column<DataType>[] = [
-  {
-    Header: "Avatar",
-    accessor: "user",
-  },
-  {
-    Header: "Amount",
-    accessor: "amount",
-  },
-  {
-    Header: "Discount",
-    accessor: "discount",
-  },
-  {
-    Header: "Quantity",
-    accessor: "quantity",
-  },
-  {
-    Header: "Status",
-    accessor: "status",
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-  },
+  { Header: "Customer", accessor: "user" },
+  { Header: "Amount", accessor: "amount" },
+  { Header: "Discount", accessor: "discount" },
+  { Header: "Quantity", accessor: "quantity" },
+  { Header: "Status", accessor: "status" },
+  { Header: "Action", accessor: "action" },
 ];
 
 const Transaction = () => {
-  const [rows] = useState<DataType[]>(arr);
+  const { data, error } = useFetch<{ orders: Order[] }>("/orders");
 
-  const Table = TableHOC<DataType>(
-    columns,
-    rows,
-    "dashboard-product-box",
-    "Transactions",
-    rows.length > 6
-  )();
+  const rows = useMemo<DataType[]>(
+    () =>
+      (data?.orders ?? []).map((i) => ({
+        user: i.user?.name ?? "Deleted account",
+        amount: i.total,
+        discount: i.discount,
+        quantity: i.items.reduce((sum, item) => sum + item.quantity, 0),
+        status: <span className={statusColor[i.status]}>{i.status}</span>,
+        action: <Link to={`/admin/transaction/${i._id}`}>Manage</Link>,
+      })),
+    [data]
+  );
+
   return (
-    <div className="admin-container">
-      <AdminSidebar />
-      <main>{Table}</main>
-    </div>
+    <AdminTable
+      heading="Transactions"
+      columns={columns}
+      rows={rows}
+      loaded={!!data}
+      error={error}
+    />
   );
 };
 

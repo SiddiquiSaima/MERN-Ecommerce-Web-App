@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Column } from "react-table";
+import { Stats } from "../../types/models";
 import TableHOC from "./TableHOC";
 
 interface DataType {
@@ -10,34 +12,31 @@ interface DataType {
 }
 
 const columns: Column<DataType>[] = [
-  {
-    Header: "Id",
-    accessor: "_id",
-  },
-  {
-    Header: "Quantity",
-    accessor: "quantity",
-  },
-  {
-    Header: "Discount",
-    accessor: "discount",
-  },
-  {
-    Header: "Amount",
-    accessor: "amount",
-  },
-  {
-    Header: "Status",
-    accessor: "status",
-  },
+  { Header: "Id", accessor: "_id" },
+  { Header: "Quantity", accessor: "quantity" },
+  { Header: "Discount", accessor: "discount" },
+  { Header: "Amount", accessor: "amount" },
+  { Header: "Status", accessor: "status" },
 ];
 
-const DashboardTable = ({ data = [] }: { data: DataType[] }) => {
+const DashboardTable = ({ orders }: { orders: Stats["latestOrders"] }) => {
+  const rows = useMemo<DataType[]>(
+    () =>
+      orders.map((i) => ({
+        _id: i._id,
+        quantity: i.items.reduce((sum, item) => sum + item.quantity, 0),
+        discount: i.discount,
+        amount: i.total,
+        status: i.status,
+      })),
+    [orders]
+  );
+
   return TableHOC<DataType>(
     columns,
-    data,
+    rows,
     "transaction-box",
-    "Top Transaction"
+    "Latest Transactions"
   )();
 };
 

@@ -1,54 +1,49 @@
-import { ChangeEvent, FormEvent, useState } from "react";
+import toast from "react-hot-toast";
 import { FaTrash } from "react-icons/fa";
+import { useNavigate, useParams } from "react-router-dom";
 import AdminSidebar from "../../../components/admin/AdminSidebar";
-
-const img =
-  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8c2hvZXN8ZW58MHx8MHx8&w=1000&q=804";
+import ProductForm from "../../../components/admin/ProductForm";
+import PageMessage from "../../../components/page-message";
+import { useFetch } from "../../../hooks/useFetch";
+import { Product } from "../../../types/models";
+import { api, errorMessage } from "../../../utils/api";
+import { rupees } from "../../../utils/format";
 
 const Productmanagement = () => {
-  const [price, setPrice] = useState<number>(2000);
-  const [stock, setStock] = useState<number>(10);
-  const [name, setName] = useState<string>("Puma Shoes");
-  const [photo, setPhoto] = useState<string>(img);
-  const [category, setCategory] = useState<string>("footwear");
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { data, error, reload } = useFetch<{ product: Product }>(
+    `/products/${id}`
+  );
 
-  const [priceUpdate, setPriceUpdate] = useState<number>(price);
-  const [stockUpdate, setStockUpdate] = useState<number>(stock);
-  const [nameUpdate, setNameUpdate] = useState<string>(name);
-  const [categoryUpdate, setCategoryUpdate] = useState<string>(category);
-  const [photoUpdate, setPhotoUpdate] = useState<string>(photo);
-
-  const changeImageHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    const file: File | undefined = e.target.files?.[0];
-
-    const reader: FileReader = new FileReader();
-
-    if (file) {
-      reader.readAsDataURL(file);
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          setPhotoUpdate(reader.result);
-        }
-      };
+  const deleteHandler = async () => {
+    if (!confirm("Delete this product?")) return;
+    try {
+      await api(`/products/${id}`, { method: "DELETE" });
+      toast.success("Product deleted");
+      navigate("/admin/product");
+    } catch (err) {
+      toast.error(errorMessage(err));
     }
   };
 
-  const submitHandler = (e: FormEvent<HTMLFormElement>): void => {
-    e.preventDefault();
-    setName(nameUpdate);
-    setPrice(priceUpdate);
-    setStock(stockUpdate);
-    setPhoto(photoUpdate);
-    setCategory(categoryUpdate);
-  };
+  if (!data)
+    return (
+      <div className="admin-container">
+        <AdminSidebar />
+        <PageMessage error={error} />
+      </div>
+    );
+
+  const { _id, name, photo, price, stock, category } = data.product;
 
   return (
     <div className="admin-container">
       <AdminSidebar />
       <main className="product-management">
         <section>
-          <strong>ID - fsdfsfsggfgdf</strong>
-          <img src={photo} alt="Product" />
+          <strong>ID - {_id}</strong>
+          <img src={photo} alt={name} />
           <p>{name}</p>
           <p>{category}</p>
           {stock > 0 ? (
@@ -56,60 +51,17 @@ const Productmanagement = () => {
           ) : (
             <span className="red"> Not Available</span>
           )}
-          <h3>₹{price}</h3>
+          <h3>{rupees(price)}</h3>
         </section>
         <article>
-          <button className="product-delete-btn">
+          <button
+            className="product-delete-btn"
+            aria-label="Delete product"
+            onClick={deleteHandler}
+          >
             <FaTrash />
           </button>
-          <form onSubmit={submitHandler}>
-            <h2>Manage</h2>
-            <div>
-              <label>Name</label>
-              <input
-                type="text"
-                placeholder="Name"
-                value={nameUpdate}
-                onChange={(e) => setNameUpdate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label>Price</label>
-              <input
-                type="number"
-                placeholder="Price"
-                value={priceUpdate}
-                onChange={(e) => setPriceUpdate(Number(e.target.value))}
-              />
-            </div>
-            <div>
-              <label>Stock</label>
-              <input
-                type="number"
-                placeholder="Stock"
-                value={stockUpdate}
-                onChange={(e) => setStockUpdate(Number(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <label>Category</label>
-              <input
-                type="text"
-                placeholder="eg. laptop, camera etc"
-                value={categoryUpdate}
-                onChange={(e) => setCategoryUpdate(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label>Photo</label>
-              <input type="file" onChange={changeImageHandler} />
-            </div>
-
-            {photoUpdate && <img src={photoUpdate} alt="New Image" />}
-            <button type="submit">Update</button>
-          </form>
+          <ProductForm key={_id} product={data.product} onSaved={reload} />
         </article>
       </main>
     </div>

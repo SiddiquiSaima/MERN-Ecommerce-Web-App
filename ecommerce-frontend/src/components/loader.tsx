@@ -1,8 +1,3 @@
+const Loader = () => <p className="page-message">Loading...</p>;
 
-const Loader = () => {
-  return (
-    <div>loading.....</div>
-  )
-}
-
-export default Loader
+export default Loader;

@@ -1,108 +1,79 @@
-import { ReactElement, useState } from "react";
+import { ReactElement, useCallback, useMemo } from "react";
+import toast from "react-hot-toast";
 import { FaTrash } from "react-icons/fa";
 import { Column } from "react-table";
-import AdminSidebar from "../../components/admin/AdminSidebar";
-import TableHOC from "../../components/admin/TableHOC";
+import AdminTable from "../../components/admin/AdminTable";
+import { useAuth } from "../../context/auth-context";
+import { useFetch } from "../../hooks/useFetch";
+import { Customer } from "../../types/models";
+import { api, errorMessage } from "../../utils/api";
+import { shortDate } from "../../utils/format";
 
 interface DataType {
-  avatar: ReactElement;
   name: string;
   email: string;
   gender: string;
   role: string;
-  action: ReactElement;
+  joined: string;
+  action: ReactElement | null;
 }
 
 const columns: Column<DataType>[] = [
-  {
-    Header: "Avatar",
-    accessor: "avatar",
-  },
-  {
-    Header: "Name",
-    accessor: "name",
-  },
-  {
-    Header: "Gender",
-    accessor: "gender",
-  },
-  {
-    Header: "Email",
-    accessor: "email",
-  },
-  {
-    Header: "Role",
-    accessor: "role",
-  },
-  {
-    Header: "Action",
-    accessor: "action",
-  },
-];
-
-const img = "https://randomuser.me/api/portraits/women/54.jpg";
-const img2 = "https://randomuser.me/api/portraits/women/50.jpg";
-
-const arr: Array<DataType> = [
-  {
-    avatar: (
-      <img
-        style={{
-          borderRadius: "50%",
-        }}
-        src={img}
-        alt="Shoes"
-      />
-    ),
-    name: "Emily Palmer",
-    email: "emily.palmer@example.com",
-    gender: "female",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
-
-  {
-    avatar: (
-      <img
-        style={{
-          borderRadius: "50%",
-        }}
-        src={img2}
-        alt="Shoes"
-      />
-    ),
-    name: "May Scoot",
-    email: "aunt.may@example.com",
-    gender: "female",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
+  { Header: "Name", accessor: "name" },
+  { Header: "Gender", accessor: "gender" },
+  { Header: "Email", accessor: "email" },
+  { Header: "Role", accessor: "role" },
+  { Header: "Joined", accessor: "joined" },
+  { Header: "Action", accessor: "action" },
 ];
 
 const Customers = () => {
-  const [rows] = useState<DataType[]>(arr);
+  const { user } = useAuth();
+  const { data, error, reload } = useFetch<{ users: Customer[] }>("/users");
 
-  const Table = TableHOC<DataType>(
-    columns,
-    rows,
-    "dashboard-product-box",
-    "Customers",
-    rows.length > 6
-  )();
+  const deleteHandler = useCallback(
+    async (customer: Customer) => {
+      if (!confirm(`Delete the account of ${customer.name}?`)) return;
+      try {
+        await api(`/users/${customer._id}`, { method: "DELETE" });
+        toast.success("Customer deleted");
+        reload();
+      } catch (err) {
+        toast.error(errorMessage(err));
+      }
+    },
+    [reload]
+  );
+
+  const rows = useMemo<DataType[]>(
+    () =>
+      (data?.users ?? []).map((i) => ({
+        name: i.name,
+        email: i.email,
+        gender: i.gender,
+        role: i.role,
+        joined: shortDate(i.createdAt),
+        action:
+          i._id === user?._id ? null : (
+            <button
+              aria-label={`Delete ${i.name}`}
+              onClick={() => deleteHandler(i)}
+            >
+              <FaTrash />
+            </button>
+          ),
+      })),
+    [data, user, deleteHandler]
+  );
 
   return (
-    <div className="admin-container">
-      <AdminSidebar />
-      <main>{Table}</main>
-    </div>
+    <AdminTable
+      heading="Customers"
+      columns={columns}
+      rows={rows}
+      loaded={!!data}
+      error={error}
+    />
   );
 };
 
