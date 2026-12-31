@@ -1,67 +1,46 @@
-import {useEffect, useState } from "react";
-import {VscError} from "react-icons/vsc";
+import { useState } from "react";
+import { VscError } from "react-icons/vsc";
+import { Link } from "react-router-dom";
 import CartItem from "../components/cart-item";
-import {Link} from "react-router-dom";
+import { useCart } from "../context/cart-context";
 
-const cartItems =[
+const TAX_RATE = 0.18;
+const SHIPPING_CHARGES = 200;
 
-  {
-    productId : "dcjcndjck",
-    photo: "https://m.media-amazon.com/images/I/71TPda7cwUL._SX679_.jpg",
-    name: "MacBook",
-    price : 5000,
-    quantity: 4,
-    stock: 10,
-  }
-
-];
-const subtotal =4000;
-const tax = Math.round(subtotal * 0.18);
-const shippingCharges = 200;
-const discount = 400;
-const total = subtotal + tax + shippingCharges;
+// Demo coupons. These move to the backend once it exists.
+const COUPONS = new Map([["SAVE400", 400]]);
 
 const Cart = () => {
-
+  const { cartItems } = useCart();
   const [couponCode, setCouponCode] = useState<string>("");
-  const [isValidCouponCode, setIsValidCouponCode] = useState<boolean>(false);
 
-  useEffect(() => {
-    
-    const timeOutID = setTimeout(() => {
-      if(Math.random() > 0.5) setIsValidCouponCode(true);
-      else setIsValidCouponCode(false);
-    }, 1000);
-  
-    return () => {
-      clearTimeout(timeOutID);
-      setIsValidCouponCode(false);
-    }
-  }, [couponCode])
-  
+  const couponValue = COUPONS.get(couponCode.trim().toUpperCase());
+
+  const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const tax = Math.round(subtotal * TAX_RATE);
+  const shippingCharges = cartItems.length > 0 ? SHIPPING_CHARGES : 0;
+  const discount = Math.min(couponValue ?? 0, subtotal);
+  const total = subtotal + tax + shippingCharges - discount;
 
   return (
-    <div className="cart" >
+    <div className="cart">
       <main>
-      {cartItems.length > 0 ? (
-          cartItems.map((i, idx) => (
-            <CartItem key={idx} cartItem={i} />
-          ))
+        {cartItems.length > 0 ? (
+          cartItems.map((i) => <CartItem key={i.productId} cartItem={i} />)
         ) : (
           <h1>No Items Added</h1>
         )}
       </main>
       <aside>
-        <p>Subtotal:  ₹{subtotal}</p> 
-        <p>Shipping charges :  ₹{shippingCharges}</p>
-        <p>Tax:  ₹{tax}</p>
+        <p>Subtotal: ₹{subtotal}</p>
+        <p>Shipping charges: ₹{shippingCharges}</p>
+        <p>Tax: ₹{tax}</p>
         <p>
           Discount: <em className="red"> - ₹{discount} </em>
         </p>
         <p>
-          <b>Total:₹{total} </b>
+          <b>Total: ₹{total}</b>
         </p>
-
 
         <input
           type="text"
@@ -71,7 +50,7 @@ const Cart = () => {
         />
 
         {couponCode &&
-          (isValidCouponCode ? (
+          (couponValue !== undefined ? (
             <span className="green">
               ₹{discount} off using the <code>{couponCode}</code>
             </span>
@@ -82,8 +61,6 @@ const Cart = () => {
           ))}
 
         {cartItems.length > 0 && <Link to="/shipping">Checkout</Link>}
-
-
       </aside>
     </div>
   );

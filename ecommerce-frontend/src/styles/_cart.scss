@@ -65,12 +65,9 @@
   
     > article {
       @include flex(column, center, flex-start, 0.25rem);
-      a {
+      p {
         font-size: 1.2rem;
         color: $color2;
-        &:hover {
-          color: $color3;
-        }
       }
   
       span {
@@ -88,9 +85,13 @@
         @include flex;
         cursor: pointer;
         font-size: 1.2rem;
-        &:hover {
+        &:hover:not(:disabled) {
           background-color: $color2;
           color: $color1;
+        }
+        &:disabled {
+          cursor: not-allowed;
+          opacity: 0.4;
         }
       }
     }
